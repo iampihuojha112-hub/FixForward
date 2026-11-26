@@ -1,0 +1,7 @@
+pyyaml
+pillow
+numpy
+scikit-learn
+pytest
+# training only (Colab or local GPU machine):
+# torch, ultralytics, sentence-transformers

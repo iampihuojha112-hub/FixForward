@@ -1,0 +1,16 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --bg:#101820; --surface:#172A36; --fg:#F2F5F3; --accent:#D5FF45; --info:#38BDF8; --warn:#F59E0B; --danger:#EF4444; --ok:#22C55E; }
+html { background: var(--bg); color: var(--fg); scroll-behavior: smooth; }
+body { font-family: "Noto Sans","Noto Sans Devanagari","Noto Sans Kannada",sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+h1,h2,h3 { font-family: "Fraunces","Noto Serif Devanagari","Noto Serif Kannada",serif; letter-spacing: 0; line-height: 1.15; }
+:lang(hi) h1,:lang(hi) h2,:lang(kn) h1,:lang(kn) h2 { line-height: 1.35; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+button, a, select { cursor: pointer; }
+.rule { border-top: 1px solid rgba(242,245,243,.14); }
+.btn { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:.55rem 1.1rem; font-weight:600; transition: background .15s, color .15s; }
+.btn-accent { background: var(--accent); color: var(--bg); } .btn-accent:hover { background:#e6ff80; }
+.btn-ghost { border:1px solid rgba(242,245,243,.3); } .btn-ghost:hover { background: rgba(242,245,243,.08); }
+.input { width:100%; min-height:44px; background: var(--bg); border:1px solid rgba(242,245,243,.25); padding:.5rem .75rem; color: var(--fg); }
+.input:focus { border-color: var(--info); }
+.panel { background: var(--surface); border:1px solid rgba(242,245,243,.1); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

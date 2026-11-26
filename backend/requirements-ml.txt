@@ -1,0 +1,4 @@
+# Optional heavy dependencies (CV inference + embeddings). Install only when needed.
+torch
+ultralytics
+sentence-transformers

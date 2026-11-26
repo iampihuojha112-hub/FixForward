@@ -1,0 +1,13 @@
+:root{
+  --ff-midnight:#101820; --ff-slate:#172A36; --ff-lime:#D5FF45;
+  --ff-white:#F2F5F3; --ff-blue:#38BDF8; --ff-amber:#F59E0B;
+  --ff-danger:#EF4444; --ff-success:#22C55E;
+  --color-background:var(--ff-midnight); --color-card:var(--ff-slate);
+  --color-foreground:var(--ff-white); --color-accent:var(--ff-lime);
+  --color-on-accent:var(--ff-midnight); --color-info:var(--ff-blue);
+  --color-warning:var(--ff-amber); --color-destructive:var(--ff-danger);
+  --color-ring:var(--ff-blue);
+  --font-heading:"Fraunces","Noto Serif Devanagari","Noto Serif Kannada",serif;
+  --font-body:"Noto Sans","Noto Sans Devanagari","Noto Sans Kannada",sans-serif;
+  --space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px;
+}

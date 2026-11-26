@@ -1,0 +1,11 @@
+# Copy this file, then edit. Paths are YOURS; nothing here is a verified dataset fact.
+experiment_name: yolo_n_baseline
+model: yolov8n.pt          # candidates: yolov8n.pt, yolov8s.pt, yolo11n.pt (ultralytics downloads weights)
+data: PATH/TO/prepared/dataset.yaml
+epochs: 50
+imgsz: 640
+batch: 16
+seed: 42
+device: ""                 # "" = auto, "0" = first GPU, "cpu" = CPU
+patience: 10               # early stopping
+project: ml/computer_vision/experiments/runs

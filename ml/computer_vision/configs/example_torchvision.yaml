@@ -1,0 +1,12 @@
+# Faster R-CNN / SSD config. Paths are YOURS. architecture: fasterrcnn_resnet50_fpn | ssd300_vgg16 | ssdlite320_mobilenet_v3_large
+experiment_name: frcnn_baseline
+architecture: fasterrcnn_resnet50_fpn
+data: PATH/TO/prepared/dataset.yaml
+epochs: 30
+batch: 4
+lr: 0.005
+seed: 42
+device: ""          # "" = auto, "cpu" to force CPU
+patience: 8
+pretrained: false   # true downloads COCO weights from the internet
+project: ml/computer_vision/experiments/runs

@@ -1,0 +1,41 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  backend-and-ml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt pyyaml
+      - run: cd backend && python -m pytest -q --ignore=tests/integration
+      - run: python -m pytest ml/tests -q
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install -r backend/requirements.txt
+      - run: cd frontend && npm ci && npx tsc --noEmit && npx vitest run
+      - run: python scripts/contract_check.py && python scripts/i18n_key_check.py
+      - run: cd frontend && NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=anon npx next build
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-16-pgvector
+      - run: sudo bash database/tests/run_db_tests.sh
+  live-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-16-pgvector
+      - run: |
+          mkdir -p /tmp/pgrst && curl -sL https://github.com/PostgREST/postgrest/releases/download/v12.2.12/postgrest-v12.2.12-linux-static-x86-64.tar.xz | tar -xJ -C /tmp/pgrst
+      - run: sudo -E env "PATH=$PATH" PY=python bash database/tests/run_live_stack_tests.sh

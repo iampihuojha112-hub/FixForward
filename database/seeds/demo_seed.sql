@@ -1,0 +1,4 @@
+-- DEMO DATA ONLY (clearly fictional). Replace :org with a real organization id you created.
+-- Never run in production. Locations only; reports should be created through the app.
+-- insert into locations(organization_id,kind,name,latitude,longitude) values
+--  (:org,'building','Demo Block A',12.9716,77.5946),(:org,'floor','Demo Block A - Floor 2',12.9716,77.5946);
