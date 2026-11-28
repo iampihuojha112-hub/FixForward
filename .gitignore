@@ -17,3 +17,12 @@ ml/computer_vision/artifacts/*
 datasets/
 *.zip
 .DS_Store
+
+# Generated datasets and training outputs
+DATASETS/
+training/combined_dataset/
+runs/
+
+# TypeScript build cache
+*.tsbuildinfo
+

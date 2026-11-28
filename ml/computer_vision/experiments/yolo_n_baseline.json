@@ -1,0 +1,36 @@
+{
+ "experiment_name": "yolo_n_baseline",
+ "architecture": "yolov8n.pt",
+ "config": {
+  "experiment_name": "yolo_n_baseline",
+  "model": "yolov8n.pt",
+  "data": "training/combined_dataset/dataset.yaml",
+  "epochs": 10,
+  "imgsz": 416,
+  "batch": 4,
+  "seed": 42,
+  "device": "cpu",
+  "patience": 3,
+  "project": "ml/computer_vision/experiments/runs"
+ },
+ "seed": 42,
+ "code_version": "af38480",
+ "artifact_path": "C:\\Pihu\\fixforward\\ml\\computer_vision\\experiments\\runs\\yolo_n_baseline\\weights\\best.pt",
+ "state": "evaluated",
+ "trained_at": "2026-11-28T19:09:06",
+ "training_seconds": 19043.5,
+ "metrics": {
+  "precision": 0.5333885678996615,
+  "recall": 0.39711936940784787,
+  "map50": 0.4188984514911161,
+  "map50_95": 0.20546296308587828,
+  "speed_ms": {
+   "preprocess": 0.32951747913503526,
+   "inference": 11.122000741664325,
+   "loss": 8.548719915008899e-05,
+   "postprocess": 0.6523484108753511
+  },
+  "model_size_mb": 6.46
+ },
+ "evaluated_on": "test split"
+}

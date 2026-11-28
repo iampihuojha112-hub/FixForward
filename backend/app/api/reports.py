@@ -1,11 +1,13 @@
 from datetime import date
 from enum import Enum
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, model_validator
 from ..core.auth import member_ctx, admin_ctx, Ctx
-from ..repositories.rest import get_service_rest
 from ..core.config import get_settings
 from ..services import priority as prio, duplicates as dup, analysis
+import httpx
+from ..repositories.rest import Rest
+import asyncio
 
 router = APIRouter(prefix="/api/orgs/{org_id}", tags=["reports"])
 
@@ -76,17 +78,39 @@ def _own_org_path(c: Ctx, path: str):
         raise HTTPException(400, "Storage path must start with your organization id")
 
 
-async def _system_analysis(org_id: str, report_id: str):
-    svc = get_service_rest()
-    if svc:
-        try:
-            await analysis.analyze_report(svc, get_settings().supabase_service_role_key, org_id, report_id)
-        except Exception:
-            pass   # best effort: an admin can always run the analysis on demand
+async def _system_analysis(
+    org_id: str,
+    report_id: str,
+    client: httpx.AsyncClient
+):
+    s = get_settings()
 
+    if not s.supabase_service_role_key or not s.supabase_url:
+        return
+
+    svc = Rest(
+        s.supabase_url,
+        s.supabase_service_role_key,
+        client
+    )
+
+    try:
+        await analysis.analyze_report(
+            svc,
+            s.supabase_service_role_key,
+            org_id,
+            report_id
+        )
+    except Exception:
+        pass
 
 @router.post("/reports", status_code=201)
-async def create_report(body: ReportIn, bg: BackgroundTasks, c: Ctx = Depends(member_ctx)):
+async def create_report( 
+    body: ReportIn,
+    bg: BackgroundTasks,
+    request: Request,
+    c: Ctx = Depends(member_ctx)
+):
     weight = 5
     data = body.model_dump()
     if body.category_id:
@@ -104,7 +128,12 @@ async def create_report(body: ReportIn, bg: BackgroundTasks, c: Ctx = Depends(me
     row = {**data, "organization_id": c.org_id, "reporter_id": c.user.id,
            "priority": p.level, "priority_score": p.score, "priority_explanation": p.explanation}
     rep = (await c.rest.insert("reports", c.user.token, row))[0]
-    bg.add_task(_system_analysis, c.org_id, rep["id"])
+    bg.add_task(
+    _system_analysis,
+    c.org_id,
+    rep["id"],
+    request.app.state.http_client
+)
     return rep
 
 
@@ -132,24 +161,72 @@ async def list_reports(c: Ctx = Depends(member_ctx), status: str | None = None, 
 
 
 @router.get("/reports/{report_id}")
+
 async def report_detail(report_id: str, c: Ctx = Depends(member_ctx)):
-    rows = await c.rest.select("reports", c.user.token, {"id": f"eq.{report_id}", "organization_id": f"eq.{c.org_id}"})
+    rows = await c.rest.select(
+        "reports",
+        c.user.token,
+        {
+            "id": f"eq.{report_id}",
+            "organization_id": f"eq.{c.org_id}"
+        }
+    )
+
     if not rows:
         raise HTTPException(404, "Report not found")
+
     f = {"report_id": f"eq.{report_id}"}
     t = c.user.token
-    out = {"report": rows[0],
-           "history": await c.rest.select("status_history", t, {**f, "order": "created_at"}),
-           "evidence": await c.rest.select("report_evidence", t, {**f, "order": "created_at"}),
-           "detections": await c.rest.select("detections", t, f),          # reporters see results for their own reports
-           "comments": await c.rest.select("report_comments", t, {**f, "order": "created_at"}),
-           "notes": [], "duplicates": [], "assignments": []}
+
+    # Fetch independent report data simultaneously.
+    history, evidence, detections, comments = await asyncio.gather(
+        c.rest.select("status_history", t, {**f, "order": "created_at"}),
+        c.rest.select("report_evidence", t, {**f, "order": "created_at"}),
+        c.rest.select("detections", t, f),
+        c.rest.select("report_comments", t, {**f, "order": "created_at"})
+    )
+
+    out = {
+        "report": rows[0],
+        "history": history,
+        "evidence": evidence,
+        "detections": detections,
+        "comments": comments,
+        "notes": [],
+        "duplicates": [],
+        "assignments": []
+    }
+
     if c.role == "admin":
-        out["notes"] = await c.rest.select("maintenance_updates", t, {**f, "order": "created_at"})
-        out["duplicates"] = await c.rest.select("duplicate_candidates", t, {**f, "order": "score.desc",
-                                                "select": "*,other:reports!other_report_id(title,status)"})
-        out["assignments"] = await c.rest.select("assignments", t, {**f, "order": "created_at.desc", "select": "*,assignees(name,kind)"})
+        notes, duplicates, assignments = await asyncio.gather(
+            c.rest.select(
+                "maintenance_updates", t,
+                {**f, "order": "created_at"}
+            ),
+            c.rest.select(
+                "duplicate_candidates", t,
+                {
+                    **f,
+                    "order": "score.desc",
+                    "select": "*,other:reports!other_report_id(title,status)"
+                }
+            ),
+            c.rest.select(
+                "assignments", t,
+                {
+                    **f,
+                    "order": "created_at.desc",
+                    "select": "*,assignees(name,kind)"
+                }
+            )
+        )
+
+        out["notes"] = notes
+        out["duplicates"] = duplicates
+        out["assignments"] = assignments
+
     return out
+
 
 
 @router.post("/reports/{report_id}/evidence", status_code=201)

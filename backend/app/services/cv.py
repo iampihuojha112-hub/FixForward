@@ -74,7 +74,7 @@ def status() -> dict:
     return {"state": "configured", "version": s.cv_model_version or "unversioned"}
 
 
-def predict(image_bytes: bytes, conf: float = 0.25) -> dict:
+def predict(image_bytes: bytes, conf: float = 0.05) -> dict:
     st = status()
     if st["state"] != "configured":
         raise CVUnavailable(st["message"])

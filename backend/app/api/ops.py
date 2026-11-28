@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from ..core.auth import member_ctx, admin_ctx, Ctx
 from ..core.config import get_settings
-from ..repositories.rest import get_service_rest
 from ..services import risk as risk_svc, cv, embeddings, documents as docs
 
 router = APIRouter(prefix="/api", tags=["operations"])
@@ -32,7 +31,7 @@ async def health(c: Ctx = Depends(admin_ctx)):
         "file_storage": "healthy" if s.supabase_url else "not_configured",
         "computer_vision": {"configured": "healthy", "not_configured": "not_configured"}.get(cvs["state"], "unavailable"),
         "duplicate_detection": "healthy",
-        "automatic_duplicate_analysis": "healthy" if get_service_rest() else "not_configured",
+        "automatic_duplicate_analysis": "healthy" if s.supabase_service_role_key and s.supabase_url else "not_configured",
         "embedding_service": "healthy" if emb else "not_configured",
         "rag_retrieval": "healthy" if emb and s.supabase_url else "not_configured",
         "ocr": "healthy" if s.ocr_enabled and docs.ocr_available() else "not_configured",
@@ -42,7 +41,7 @@ async def health(c: Ctx = Depends(admin_ctx)):
     }
     notes = {"computer_vision": cvs.get("message", ""), "embedding_service": "" if emb else "sentence-transformers is not installed",
              "generative_ai": "" if llm_ok else "LLM_* settings are empty",
-             "automatic_duplicate_analysis": "" if get_service_rest() else "Without SUPABASE_SERVICE_ROLE_KEY, duplicates are analysed when an administrator opens a report",
+            "automatic_duplicate_analysis": "" if s.supabase_service_role_key and s.supabase_url else "Without SUPABASE_SERVICE_ROLE_KEY, duplicates are analysed when an administrator opens a report",
              "ocr": "" if items["ocr"] == "healthy" else "Scanned PDFs will be rejected with instructions",
              "email_notifications": "Email is not implemented; notifications are in-app only",
              "background_jobs": "Document indexing runs as in-process background tasks (no separate queue). This status is not independently measured."}

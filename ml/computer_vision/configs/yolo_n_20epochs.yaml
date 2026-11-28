@@ -1,0 +1,10 @@
+experiment_name: yolo_n_20epochs
+model: yolov8n.pt
+data: training/combined_dataset/dataset.yaml
+epochs: 20
+imgsz: 416
+batch: 4
+seed: 42
+device: cpu
+patience: 7
+project: ml/computer_vision/experiments/runs
