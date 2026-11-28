@@ -12,8 +12,11 @@ S: dict = {}
 
 
 def sql(q):
-    return subprocess.run(["su", "postgres", "-c", f"psql -d fftest -At -c \"{q}\""], capture_output=True, text=True).stdout.strip()
-
+    return subprocess.run(
+        ["su", "postgres", "-c", f"psql -p 5433 -d fftest -At -c \"{q}\""],
+        capture_output=True,
+        text=True
+    ).stdout.strip()
 
 def tok(u):
     return {"Authorization": "Bearer " + jwt.encode({"sub": U[u], "role": "authenticated", "aud": "authenticated", "exp": int(time.time()) + 3600}, SECRET, algorithm="HS256")}
@@ -28,7 +31,8 @@ def c():
     from app.main import app
     for n, i in U.items():
         sql(f"insert into auth.users(id,email,raw_user_meta_data) values ('{i}','{n}@t.io','{{\\\"full_name\\\":\\\"{n}\\\"}}') on conflict do nothing")
-    return TestClient(app)
+    with TestClient(app) as client:
+        yield client
 
 
 def req(c, m, path, u, **kw):
