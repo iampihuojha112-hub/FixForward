@@ -154,12 +154,29 @@ async def _names(c: Ctx):
     return cats, locs
 
 
-async def _save(c: Ctx, q: str, answer: str, sources):
-    conv = (await c.rest.insert("ai_conversations", c.user.token, {"organization_id": c.org_id, "user_id": c.user.id}))[0]
-    await c.rest.insert("ai_messages", c.user.token, [
-        {"organization_id": c.org_id, "conversation_id": conv["id"], "role": "user", "content": q},
-        {"organization_id": c.org_id, "conversation_id": conv["id"], "role": "assistant", "content": answer, "sources": sources}])
 
+async def _save(c: Ctx, q: str, answer: str, sources):
+    conv = (await c.rest.insert("ai_conversations", c.user.token, {
+        "organization_id": c.org_id,
+        "user_id": c.user.id
+    }))[0]
+
+    await c.rest.insert("ai_messages", c.user.token, [
+        {
+            "organization_id": c.org_id,
+            "conversation_id": conv["id"],
+            "role": "user",
+            "content": q,
+            "sources": []
+        },
+        {
+            "organization_id": c.org_id,
+            "conversation_id": conv["id"],
+            "role": "assistant",
+            "content": answer,
+            "sources": sources
+        }
+    ])
 
 @router.post("/assistant/ask", dependencies=[Depends(limit("assistant", 15))])
 async def ask(body: AskIn, c: Ctx = Depends(member_ctx)):
