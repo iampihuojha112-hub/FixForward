@@ -7,7 +7,7 @@ service postgresql start >/dev/null 2>&1 || pg_ctlcluster 16 main start
 sleep 3
 su postgres -c "psql -q -c 'drop database if exists fftest'" ; su postgres -c "psql -q -c 'create database fftest'"
 P="su postgres -c"
-run() { su postgres -c "psql -v ON_ERROR_STOP=1 -q -d fftest -f $1"; }
+run() { su postgres -c "psql -v ON_ERROR_STOP=1 -q -d fftest -f -" < "$1"; }
 run "$ROOT/database/tests/supabase_stub.sql"
 for f in "$ROOT"/database/migrations/*.sql; do echo "migration: $(basename $f)"; run "$f"; done
 for f in "$ROOT"/database/tests/test_*.sql; do echo "test: $(basename $f)"; run "$f"; done
