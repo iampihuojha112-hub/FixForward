@@ -46,7 +46,8 @@ def env(monkeypatch):
     get_settings.cache_clear()
     fake = Fake({("adm", A): "admin", ("rep", A): "reporter", ("admB", B): "admin"})
     app.dependency_overrides[get_rest] = lambda: fake
-    yield TestClient(app), fake
+    with TestClient(app) as test_client:
+        yield test_client, fake
     app.dependency_overrides.clear(); get_settings.cache_clear()
 
 

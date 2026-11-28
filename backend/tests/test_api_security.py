@@ -42,7 +42,8 @@ def client(monkeypatch):
     get_settings.cache_clear()
     fake = FakeRest({(USER_B, ORG_B): "admin", ("reporter-1", ORG_A): "reporter"})
     app.dependency_overrides[get_rest] = lambda: fake
-    yield TestClient(app)
+    with TestClient(app) as test_client:
+        yield test_client
     app.dependency_overrides.clear()
     get_settings.cache_clear()
 
