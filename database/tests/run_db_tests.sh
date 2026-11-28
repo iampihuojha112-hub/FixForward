@@ -3,6 +3,7 @@
 # Usage (Linux/WSL/CI):  bash database/tests/run_db_tests.sh
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; PGBIN=/usr/lib/postgresql/16/bin
+pg_createcluster 16 main --start
 pg_ctlcluster 16 main start
 sleep 3
 su postgres -c "psql -q -c 'drop database if exists fftest'" ; su postgres -c "psql -q -c 'create database fftest'"
