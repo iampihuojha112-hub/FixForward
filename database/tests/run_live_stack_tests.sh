@@ -7,9 +7,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; PGRST="${PGRST:-/tmp/pgrst/postgres
 PY="${PY:-python}"
 pkill -x postgrest 2>/dev/null || true; pkill -f "[l]ive_stack_proxy" 2>/dev/null || true; sleep 1
 bash "$ROOT/database/tests/run_db_tests.sh" > /tmp/db.log 2>&1 || { tail -20 /tmp/db.log; exit 1; }
-su postgres -c "psql -q -d fftest -c \"do \\\$\\\$ begin if not exists (select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login password 'pw'; end if; end \\\$\\\$; grant anon, authenticated, service_role to authenticator;\"" 2>/dev/null
+su postgres -c "psql -p 5433 -q -d fftest -c \"do \\\$\\\$ begin if not exists (select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login password 'pw'; end if; end \\\$\\\$; grant anon, authenticated, service_role to authenticator;\"" 2>/dev/null
 cat > /tmp/pgrst.conf <<CONF
-db-uri = "postgres://authenticator:pw@127.0.0.1:5432/fftest"
+db-uri = "postgres://authenticator:pw@127.0.0.1:5433/fftest"
 db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "$SECRET"
