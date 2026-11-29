@@ -24,8 +24,15 @@ async def analyze_report(rest, token: str, org_id: str, report_id: str) -> dict:
         al = await rest.select("risk_alerts", token, {"organization_id": f"eq.{org_id}", "status": "not.in.(dismissed,addressed)",
                                "location_id": f"eq.{cur['location_id']}", "select": "id", "limit": 1})
         recurring = bool(al)
-    res = prio.compute_priority(cur["severity"], cur["safety_risk"], weight, related_reports=len(cands), recurring=recurring)
+    res = prio.compute_priority(
+        cur["severity"],
+        cur["safety_risk"],
+        weight,
+        related_reports=0,
+        recurring=recurring
+    )
     rescored = False
+
     if not cur.get("priority_override_reason"):      # never overwrite an administrator's decision
         await rest.update("reports", token, {"id": f"eq.{report_id}", "organization_id": f"eq.{org_id}"},
                           {"priority": res.level, "priority_score": res.score, "priority_explanation": res.explanation})

@@ -276,6 +276,21 @@ async def override_priority(report_id: str, body: PriorityIn, c: Ctx = Depends(a
         raise HTTPException(404, "Report not found")
     return rows[0]
 
+@router.delete("/reports/{report_id}/priority-override")
+async def clear_priority_override(report_id: str, c: Ctx = Depends(admin_ctx)):
+    rows = await c.rest.update(
+        "reports",
+        c.user.token,
+        {"id": f"eq.{report_id}", "organization_id": f"eq.{c.org_id}"},
+        {"priority_override_reason": None}
+    )
+    if not rows:
+        raise HTTPException(404, "Report not found")
+
+    result = await analysis.analyze_report(
+        c.rest, c.user.token, c.org_id, report_id
+    )
+    return {"ok": True, "analysis": result}
 
 @router.patch("/reports/{report_id}/resolution")
 async def set_resolution(report_id: str, body: ResolutionIn, c: Ctx = Depends(admin_ctx)):
