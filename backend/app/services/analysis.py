@@ -28,7 +28,7 @@ async def analyze_report(rest, token: str, org_id: str, report_id: str) -> dict:
         cur["severity"],
         cur["safety_risk"],
         weight,
-        related_reports=0,
+        related_reports=len(cands),
         recurring=recurring
     )
     rescored = False
